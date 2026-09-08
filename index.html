@@ -832,8 +832,8 @@ function renderHistoryChart(){
   hChart = new Chart(ctx, {
     type: 'line',
     data: { labels, datasets: [
-      { label:'Investido', data: invested, borderColor:'#51637F', backgroundColor:'transparent', tension:.25, pointRadius:3 },
-      { label:'Valor atual', data: current, borderColor:'#1E3F73', backgroundColor:'rgba(30,63,115,0.08)', fill:true, tension:.25, pointRadius:3 }
+      { label:'Investido', data: invested, borderColor:'#51637F', backgroundColor:'transparent', cubicInterpolationMode:'monotone', tension:.4, pointRadius:0, pointHoverRadius:5, borderWidth:2 },
+      { label:'Valor atual', data: current, borderColor:'#1E3F73', backgroundColor:'rgba(30,63,115,0.08)', fill:true, cubicInterpolationMode:'monotone', tension:.4, pointRadius:0, pointHoverRadius:5, borderWidth:2.5 }
     ]},
     options: {
       responsive:true, maintainAspectRatio:false,
