@@ -7,10 +7,10 @@
 
 <!-- PWA / iOS "Adicionar ao Ecrã Principal" -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#11151A">
+<meta name="theme-color" content="#EEF2F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Carteira">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -21,19 +21,19 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 :root{
-  --bg:#11151A;
-  --panel:#191F26;
-  --panel-2:#1F2732;
-  --border:#2B3542;
-  --text:#E9E7E1;
-  --text-dim:#8B93A1;
-  --text-faint:#5B6472;
-  --gold:#D4A857;
-  --gold-dim:#9C7C3E;
-  --green:#3FBE83;
-  --green-bg:#17281F;
-  --red:#E2685E;
-  --red-bg:#2A1B1B;
+  --bg:#EEF2F8;
+  --panel:#FFFFFF;
+  --panel-2:#E7EDF6;
+  --border:#D2DCEA;
+  --text:#0F2340;
+  --text-dim:#51637F;
+  --text-faint:#8895AC;
+  --gold:#1E3F73;
+  --gold-dim:#3A5D93;
+  --green:#1C8A57;
+  --green-bg:#E3F5EC;
+  --red:#C0392B;
+  --red-bg:#FBE8E5;
   --font-display:'Space Grotesk',sans-serif;
   --font-body:'Inter',sans-serif;
   --font-mono:'IBM Plex Mono',monospace;
@@ -76,8 +76,8 @@ button{
   display:inline-flex;align-items:center;gap:6px;
 }
 button:hover{border-color:var(--gold-dim);}
-button.primary{background:var(--gold);color:#14181C;border-color:var(--gold);font-weight:600;}
-button.primary:hover{background:#E4BA6C;}
+button.primary{background:var(--gold);color:#FFFFFF;border-color:var(--gold);font-weight:600;}
+button.primary:hover{background:#15305C;}
 button.ghost{background:transparent;}
 button.danger-ghost{background:transparent;color:var(--red);border-color:var(--border);}
 button.danger-ghost:hover{border-color:var(--red);}
@@ -105,12 +105,12 @@ button svg{width:14px;height:14px;}
 /* Table section */
 .table-section{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
 .table-scroll{overflow-x:auto;}
-tbody td.actions-cell, thead th.actions-th{position:sticky;right:0;background:var(--panel);box-shadow:-6px 0 8px -6px rgba(0,0,0,.4);}
+tbody td.actions-cell, thead th.actions-th{position:sticky;right:0;background:var(--panel);box-shadow:-6px 0 8px -6px rgba(15,35,64,.15);}
 tbody tr:hover td.actions-cell{background:var(--panel-2);}
 .table-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px;}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;}
 .tab{padding:7px 13px;border-radius:20px;font-size:12px;font-weight:500;background:transparent;border:1px solid var(--border);color:var(--text-dim);cursor:pointer;}
-.tab.active{background:var(--gold);color:#14181C;border-color:var(--gold);}
+.tab.active{background:var(--gold);color:#FFFFFF;border-color:var(--gold);}
 table{width:100%;border-collapse:collapse;font-size:13px;}
 thead th{text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);border-bottom:1px solid var(--border);white-space:nowrap;}
 tbody td{padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap;font-family:var(--font-mono);font-size:12.5px;}
@@ -236,14 +236,18 @@ footer.note a{color:var(--gold);}
     </div>
     <div class="panel">
       <h3>Evolução da carteira <span id="historySourceNote" style="text-transform:none;letter-spacing:0;color:var(--text-faint);font-weight:400;"></span></h3>
+      <div id="historyStaleWarning" style="display:none;font-size:12px;color:var(--red);margin:-6px 0 10px;cursor:pointer;text-decoration:underline;" onclick="reconstructHistory()"></div>
       <div class="chart-box"><canvas id="chartHistory" role="img" aria-label="Evolução do valor investido e valor atual ao longo do tempo">Histórico de valor investido e valor atual.</canvas></div>
     </div>
   </section>
 
   <section class="table-section">
     <div class="table-head">
-      <div class="tabs" id="platformTabs"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <div class="tabs" id="viewTabs"></div>
+        <div class="tabs" id="platformTabs"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tableHeadActions">
         <button class="ghost" id="btnDownloadTemplate">Modelo CSV</button>
         <button class="ghost" id="btnImportCSV">Importar CSV</button>
         <input type="file" id="fileImportCSV" accept=".csv,text/csv" style="display:none;">
@@ -386,16 +390,69 @@ footer.note a{color:var(--gold);}
   </div>
 </div>
 
+<div class="modal-overlay" id="saleModalOverlay">
+  <div class="modal">
+    <h2>Registar venda</h2>
+    <input type="hidden" id="saleForPositionId">
+    <div class="field">
+      <label>Ativo</label>
+      <input type="text" id="saleAssetLabel" disabled style="opacity:.7;">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Quantidade vendida</label>
+        <input type="number" step="any" id="fSaleQty" placeholder="10">
+        <div class="hint" id="saleQtyHint"></div>
+      </div>
+      <div class="field">
+        <label>Data da venda</label>
+        <input type="date" id="fSaleDate">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Preço de venda (por unidade)</label>
+        <input type="number" step="any" id="fSalePrice" placeholder="130.40">
+      </div>
+      <div class="field">
+        <label>Moeda da venda</label>
+        <select id="fSaleCurrency">
+          <option value="EUR">EUR — Euro</option>
+          <option value="USD">USD — Dólar americano</option>
+          <option value="GBP">GBP — Libra</option>
+          <option value="CHF">CHF — Franco suíço</option>
+          <option value="JPY">JPY — Iene</option>
+          <option value="OUTRA">Outra…</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="fSaleCurrencyOtherWrap" style="display:none;">
+      <label>Código da moeda da venda (ISO)</label>
+      <input type="text" id="fSaleCurrencyOther" placeholder="ex: CAD, AUD, SEK" maxlength="3" style="text-transform:uppercase;">
+    </div>
+    <div class="field">
+      <label>Notas (opcional)</label>
+      <input type="text" id="fSaleNotes" placeholder="">
+    </div>
+    <div class="field hint" id="saleGainPreview" style="margin-top:-6px;"></div>
+    <div class="modal-actions">
+      <button class="ghost" id="btnCancelSale">Cancelar</button>
+      <button class="primary" id="btnSaveSale">Registar venda</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 const STORAGE_KEY = 'carteira_investimentos_v1';
 const PLATFORMS = ['Revolut','Banco Best','Abanca','Optimize'];
 const TYPES = ['Ação','ETF','Fundo','Cripto','Obrigação','Outro'];
-const CHART_COLORS = ['#D4A857','#3FBE83','#5B9BD5','#E2685E','#9C7CE0','#4DB6C9'];
+const CHART_COLORS = ['#1E3F73','#1C8A57','#5B9BD5','#C0392B','#7B61C7','#2FA6B8'];
 
 let state = loadState();
 let activeTab = 'Todas';
+let activeView = 'positions';
 let pChart, tChart, hChart;
 
 function loadState(){
@@ -409,11 +466,12 @@ function loadState(){
         history: parsed.history || [],
         historyReconstructed: parsed.historyReconstructed || [],
         logos: parsed.logos || {},
-        fxRates: parsed.fxRates || {}
+        fxRates: parsed.fxRates || {},
+        sales: parsed.sales || []
       };
     }
   }catch(e){ console.error('Erro a ler dados guardados', e); }
-  return { positions: [], settings: { apiKey: '' }, history: [], historyReconstructed: [], logos: {}, fxRates: {} };
+  return { positions: [], settings: { apiKey: '' }, history: [], historyReconstructed: [], logos: {}, fxRates: {}, sales: [] };
 }
 function saveState(){
   try{
@@ -519,6 +577,21 @@ function renderSummary(){
   tick.style.borderColor = t.gain>=0? 'var(--green)':'var(--red)';
 }
 
+function renderViewTabs(){
+  const wrap = document.getElementById('viewTabs');
+  wrap.innerHTML = '';
+  [['positions','Posições'],['sales','Vendas']].forEach(([key,label])=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (key===activeView?' active':'');
+    b.textContent = label;
+    b.onclick = ()=>{ activeView = key; renderViewTabs(); renderTabs(); renderTable(); };
+    wrap.appendChild(b);
+  });
+  ['btnDownloadTemplate','btnImportCSV'].forEach(id=>{
+    document.getElementById(id).style.display = activeView==='sales' ? 'none' : '';
+  });
+}
+
 function renderTabs(){
   const wrap = document.getElementById('platformTabs');
   wrap.innerHTML = '';
@@ -587,6 +660,11 @@ function assetLogoHtml(pos){
 }
 
 function renderTable(){
+  if(activeView === 'sales'){ renderSalesTable(); return; }
+  renderPositionsTable();
+}
+
+function renderPositionsTable(){
   const wrap = document.getElementById('tableWrap');
   const list = state.positions.filter(p => activeTab==='Todas' || p.platform===activeTab);
   if(list.length===0){
@@ -619,11 +697,61 @@ function renderTable(){
       <td>${p.purchaseDate || '—'}</td>
       <td>${p.lastUpdated ? p.lastUpdated : '—'}</td>
       <td class="actions-cell"><div class="row-actions">
+        <button class="icon-btn" onclick="openSaleModal('${p.id}')" title="Registar venda">€</button>
         <button class="icon-btn" onclick="editPosition('${p.id}')" title="Editar">✎</button>
         <button class="icon-btn" onclick="deletePosition('${p.id}')" title="Eliminar">✕</button>
       </div></td>
     </tr>`;
   });
+  html += '</tbody></table></div>';
+  wrap.innerHTML = html;
+}
+
+function renderSalesTable(){
+  const wrap = document.getElementById('tableWrap');
+  const list = state.sales.filter(s => activeTab==='Todas' || s.platform===activeTab)
+    .slice().sort((a,b)=> (b.saleDate||'').localeCompare(a.saleDate||''));
+  if(list.length===0){
+    wrap.innerHTML = '<div class="empty-state"><p>Sem vendas registadas' + (activeTab==='Todas'?'':' em '+activeTab) + '.</p><p>Usa o botão "€" numa posição para registares uma venda.</p></div>';
+    return;
+  }
+  let totalCost=0, totalProceeds=0, totalGain=0;
+  let html = '<div class="table-scroll"><table><thead><tr>' +
+    '<th>Data</th><th>Plataforma</th><th>Ativo</th><th>Tipo</th><th>Qtd vendida</th>' +
+    '<th>Preço venda</th><th>Custo (EUR)</th><th>Proveito (EUR)</th><th>Ganho/Perda realizado</th><th>Notas</th><th class="actions-th"></th>' +
+    '</tr></thead><tbody>';
+  list.forEach(s=>{
+    const gcls = s.realizedGainEUR>=0?'pos':'neg';
+    totalCost += s.costBasisEUR; totalProceeds += s.proceedsEUR; totalGain += s.realizedGainEUR;
+    html += `<tr>
+      <td>${s.saleDate||'—'}</td>
+      <td><span class="badge">${s.platform}</span></td>
+      <td class="name-cell">${escapeHtml(s.name)}${s.symbol?` <span style="color:var(--text-faint);">(${escapeHtml(s.symbol)})</span>`:''}</td>
+      <td>${s.type}</td>
+      <td>${s.qtySold}</td>
+      <td>${fmtCurrency(s.salePrice, s.saleCurrency)}</td>
+      <td>${fmtEUR(s.costBasisEUR)}</td>
+      <td>${fmtEUR(s.proceedsEUR)}</td>
+      <td class="${gcls}">${fmtEUR(s.realizedGainEUR)}</td>
+      <td class="name-cell">${escapeHtml(s.notes||'')}</td>
+      <td class="actions-cell"><div class="row-actions">
+        <button class="icon-btn" onclick="deleteSale('${s.id}')" title="Eliminar registo">✕</button>
+      </div></td>
+    </tr>`;
+  });
+  const gcls = totalGain>=0?'pos':'neg';
+  html += `<tr style="font-weight:600;">
+    <td colspan="6" style="text-align:right;">TOTAL</td>
+    <td>${fmtEUR(totalCost)}</td>
+    <td>${fmtEUR(totalProceeds)}</td>
+    <td class="${gcls}">${fmtEUR(totalGain)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+  const taxEstimate = totalGain > 0 ? totalGain * 0.28 : 0;
+  html += `<tr>
+    <td colspan="8" style="text-align:right;color:var(--text-faint);font-family:var(--font-body);">Imposto estimado sobre mais-valias em Portugal (28% do ganho, se positivo) — valor meramente indicativo, não constitui aconselhamento fiscal:</td>
+    <td colspan="2" style="color:var(--text-faint);">${fmtEUR(taxEstimate)}</td>
+  </tr>`;
   html += '</tbody></table></div>';
   wrap.innerHTML = html;
 }
@@ -657,7 +785,7 @@ function renderDoughnut(canvasId, legendId, labels, data, total){
   const colors = labels.map((_,i)=>CHART_COLORS[i % CHART_COLORS.length]);
   const chart = new Chart(ctx, {
     type: 'doughnut',
-    data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#191F26', borderWidth: 2 }] },
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#FFFFFF', borderWidth: 2 }] },
     options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, cutout:'62%' }
   });
   if(canvasId==='chartPlatform') pChart = chart; else tChart = chart;
@@ -686,21 +814,33 @@ function renderHistoryChart(){
     noteEl.textContent = (state.historyReconstructed && state.historyReconstructed.length) ?
       '· desde ' + state.historyReconstructed[0].date : '· apenas snapshots manuais';
   }
+  const warnEl = document.getElementById('historyStaleWarning');
+  if(warnEl){
+    const dated = state.positions.filter(p=>p.purchaseDate);
+    const earliest = dated.length ? dated.reduce((min,p)=> p.purchaseDate<min?p.purchaseDate:min, dated[0].purchaseDate) : null;
+    const reconStart = state.historyReconstructed && state.historyReconstructed.length ? state.historyReconstructed[0].date : null;
+    if(earliest && (!reconStart || earliest < reconStart)){
+      warnEl.style.display = 'block';
+      warnEl.textContent = `⚠ Tens posições com data de compra a partir de ${earliest}, mas o gráfico só reflete a partir de ${reconStart || 'nunca reconstruído'}. Clica para atualizar.`;
+    } else {
+      warnEl.style.display = 'none';
+    }
+  }
   const labels = hist.map(h=>h.date);
   const invested = hist.map(h=>h.invested);
   const current = hist.map(h=>h.current);
   hChart = new Chart(ctx, {
     type: 'line',
     data: { labels, datasets: [
-      { label:'Investido', data: invested, borderColor:'#8B93A1', backgroundColor:'transparent', tension:.25, pointRadius:3 },
-      { label:'Valor atual', data: current, borderColor:'#D4A857', backgroundColor:'rgba(212,168,87,0.08)', fill:true, tension:.25, pointRadius:3 }
+      { label:'Investido', data: invested, borderColor:'#51637F', backgroundColor:'transparent', tension:.25, pointRadius:3 },
+      { label:'Valor atual', data: current, borderColor:'#1E3F73', backgroundColor:'rgba(30,63,115,0.08)', fill:true, tension:.25, pointRadius:3 }
     ]},
     options: {
       responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{ display:true, labels:{ color:'#8B93A1', boxWidth:10, font:{size:11} } } },
+      plugins:{ legend:{ display:true, labels:{ color:'#51637F', boxWidth:10, font:{size:11} } } },
       scales:{
-        x:{ ticks:{ color:'#5B6472', font:{size:10} }, grid:{ display:false } },
-        y:{ ticks:{ color:'#5B6472', font:{size:10} }, grid:{ color:'#2B3542' } }
+        x:{ ticks:{ color:'#51637F', font:{size:10} }, grid:{ display:false } },
+        y:{ ticks:{ color:'#51637F', font:{size:10} }, grid:{ color:'#D2DCEA' } }
       }
     }
   });
@@ -708,6 +848,7 @@ function renderHistoryChart(){
 
 function renderAll(){
   renderSummary();
+  renderViewTabs();
   renderTabs();
   renderTable();
   renderCharts();
@@ -817,6 +958,105 @@ function deletePosition(id){
   if(!pos) return;
   if(!confirm(`Eliminar "${pos.name}"?`)) return;
   state.positions = state.positions.filter(p=>p.id!==id);
+  saveState();
+  renderAll();
+}
+
+// ---- Registo de vendas ----
+const saleOverlay = document.getElementById('saleModalOverlay');
+
+function openSaleModal(positionId){
+  const pos = state.positions.find(p=>p.id===positionId);
+  if(!pos) return;
+  document.getElementById('saleForPositionId').value = positionId;
+  document.getElementById('saleAssetLabel').value = `${pos.name}${pos.symbol?' ('+pos.symbol+')':''} — ${pos.platform}`;
+  document.getElementById('fSaleQty').value = '';
+  document.getElementById('fSaleQty').max = pos.qty;
+  document.getElementById('saleQtyHint').textContent = `Disponível: ${pos.qty} unidades`;
+  document.getElementById('fSaleDate').value = todayStr();
+  document.getElementById('fSalePrice').value = pos.current || '';
+  setCurrencySelector('fSaleCurrency', 'fSaleCurrencyOtherWrap', 'fSaleCurrencyOther', pos.currentCurrency || 'EUR');
+  document.getElementById('fSaleNotes').value = '';
+  document.getElementById('saleGainPreview').textContent = '';
+  saleOverlay.classList.add('open');
+  updateSaleGainPreview();
+}
+document.getElementById('btnCancelSale').onclick = ()=> saleOverlay.classList.remove('open');
+document.getElementById('fSaleCurrency').onchange = (e)=>{
+  document.getElementById('fSaleCurrencyOtherWrap').style.display = e.target.value==='OUTRA' ? 'block' : 'none';
+  updateSaleGainPreview();
+};
+['fSaleQty','fSalePrice','fSaleCurrencyOther'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateSaleGainPreview);
+});
+
+function updateSaleGainPreview(){
+  const previewEl = document.getElementById('saleGainPreview');
+  const pos = state.positions.find(p=>p.id===document.getElementById('saleForPositionId').value);
+  if(!pos) return;
+  const qtySold = Number(document.getElementById('fSaleQty').value);
+  const salePrice = Number(document.getElementById('fSalePrice').value);
+  const saleCurrency = readCurrencySelector('fSaleCurrency','fSaleCurrencyOther') || 'EUR';
+  if(!qtySold || !salePrice || qtySold<=0){ previewEl.textContent=''; return; }
+  const costBasisEUR = qtySold * (Number(pos.avg)||0) * fxRateFor(pos.currency);
+  const proceedsEUR = qtySold * salePrice * fxRateFor(saleCurrency);
+  const gain = proceedsEUR - costBasisEUR;
+  previewEl.style.color = gain>=0 ? 'var(--green)' : 'var(--red)';
+  previewEl.textContent = `Ganho/perda realizado estimado: ${fmtEUR(gain)} (custo ${fmtEUR(costBasisEUR)} → proveito ${fmtEUR(proceedsEUR)})`;
+}
+
+document.getElementById('btnSaveSale').onclick = ()=>{
+  const positionId = document.getElementById('saleForPositionId').value;
+  const pos = state.positions.find(p=>p.id===positionId);
+  if(!pos){ showToast('Posição não encontrada.'); return; }
+  const qtySold = Number(document.getElementById('fSaleQty').value);
+  const salePrice = Number(document.getElementById('fSalePrice').value);
+  const saleDate = document.getElementById('fSaleDate').value || todayStr();
+  if(!qtySold || qtySold<=0){ showToast('Indica a quantidade vendida.'); return; }
+  if(qtySold > pos.qty + 1e-9){ showToast(`Só tens ${pos.qty} unidades disponíveis.`); return; }
+  if(!salePrice || salePrice<=0){ showToast('Indica o preço de venda.'); return; }
+  const saleCurrency = readCurrencySelector('fSaleCurrency','fSaleCurrencyOther');
+  if(!saleCurrency){ showToast('Indica um código de moeda válido com 3 letras.'); return; }
+
+  const costBasisEUR = qtySold * (Number(pos.avg)||0) * fxRateFor(pos.currency);
+  const proceedsEUR = qtySold * salePrice * fxRateFor(saleCurrency);
+  const realizedGainEUR = proceedsEUR - costBasisEUR;
+
+  state.sales.push({
+    id: uid(),
+    positionId: pos.id,
+    platform: pos.platform,
+    name: pos.name,
+    type: pos.type,
+    symbol: pos.symbol||'',
+    qtySold,
+    salePrice,
+    saleCurrency,
+    saleDate,
+    costBasisEUR,
+    proceedsEUR,
+    realizedGainEUR,
+    notes: document.getElementById('fSaleNotes').value.trim()
+  });
+
+  const remaining = pos.qty - qtySold;
+  if(remaining <= 1e-9){
+    state.positions = state.positions.filter(p=>p.id!==pos.id);
+  } else {
+    pos.qty = remaining;
+  }
+
+  saveState();
+  saleOverlay.classList.remove('open');
+  renderAll();
+  showToast(`Venda registada. Ganho/perda realizado: ${fmtEUR(realizedGainEUR)}.`);
+};
+
+function deleteSale(id){
+  const sale = state.sales.find(s=>s.id===id);
+  if(!sale) return;
+  if(!confirm(`Eliminar o registo de venda de "${sale.name}" em ${sale.saleDate}? Isto não repõe a posição.`)) return;
+  state.sales = state.sales.filter(s=>s.id!==id);
   saveState();
   renderAll();
 }
@@ -1244,7 +1484,7 @@ document.getElementById('fileImport').onchange = (e)=>{
     try{
       const imported = JSON.parse(reader.result);
       if(!imported.positions) throw new Error('formato inválido');
-      state = { positions: imported.positions||[], settings: imported.settings||{apiKey:''}, history: imported.history||[], historyReconstructed: imported.historyReconstructed||[], logos: imported.logos||{}, fxRates: imported.fxRates||{} };
+      state = { positions: imported.positions||[], settings: imported.settings||{apiKey:''}, history: imported.history||[], historyReconstructed: imported.historyReconstructed||[], logos: imported.logos||{}, fxRates: imported.fxRates||{}, sales: imported.sales||[] };
       saveState();
       renderAll();
       showToast('Dados importados com sucesso.');
